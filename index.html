@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Calc Eléctrica CNE-U Perú</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  /* Herramienta de campo: un solo tema oscuro, alto contraste para uso en obra */
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --tx:#e2e8f0; --mut:#94a3b8;
+    --acc:#facc15; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --line:#334155;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Roboto,sans-serif;font-size:16px}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+  header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+  header h1 span{color:var(--acc)}
+  header small{color:var(--mut);font-size:.75rem}
+  main{padding-block:12px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:672px;margin:0 auto}
+  section{display:none}
+  section.on{display:block}
+  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:1rem;color:var(--acc)}
+  .card h3{margin:12px 0 6px;font-size:.9rem;color:var(--mut);font-weight:600}
+  label{display:block;font-size:.8rem;color:var(--mut);margin:8px 0 4px}
+  input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:1rem}
+  input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.9rem;color:var(--tx)}
+  .chk input{width:22px;height:22px}
+  button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#111;font-weight:700;font-size:1rem}
+  button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line);margin-top:8px}
+  .res{background:#0b1222;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;display:none}
+  .res.on{display:block}
+  .big{font-size:1.6rem;font-weight:800;color:var(--acc)}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+  .kv:last-child{border-bottom:0}
+  .kv b{text-align:right}
+  .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:.85rem}
+  .tag.ok{background:rgba(34,197,94,.15);color:var(--ok)}
+  .tag.bad{background:rgba(239,68,68,.15);color:var(--bad)}
+  .tag.warn{background:rgba(245,158,11,.15);color:var(--warn)}
+  .note{font-size:.75rem;color:var(--mut);line-height:1.4;margin-top:8px}
+  .f{font-family:ui-monospace,monospace;font-size:.8rem;color:#cbd5e1;background:#0b1222;padding:8px;border-radius:8px;margin-top:8px;overflow-x:auto;white-space:nowrap}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#0b1222;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:10}
+  nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;color:var(--mut);text-decoration:none;font-size:.68rem}
+  nav a i{font-style:normal;font-size:1.25rem}
+  nav a.on{color:var(--acc)}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th,td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+  th{color:var(--acc);font-weight:600}
+  .steps div{padding:6px 0;border-bottom:1px dashed var(--line);font-size:.88rem}
+  .steps div:last-child{border:0}
+  input:focus-visible,select:focus-visible,button:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ Calc Eléctrica <span>CNE-U</span></h1>
+  <small>Código Nacional de Electricidad – Utilización (Perú) · BT 60 Hz</small>
+</header>
+
+<main>
+<!-- ============ CORRIENTE ============ -->
+<section id="t-corr" class="on">
+  <div class="card">
+    <h2>Cálculo de corriente</h2>
+    <label>Sistema</label>
+    <select id="c-sis">
+      <option value="1f">Monofásico (220 V)</option>
+      <option value="3f" selected>Trifásico (380 V / 220 V)</option>
+      <option value="dc">Corriente continua</option>
+    </select>
+    <div class="row">
+      <div><label>Potencia</label><input id="c-p" type="number" inputmode="decimal" value="10"></div>
+      <div><label>Unidad</label>
+        <select id="c-u"><option value="W">W</option><option value="kW" selected>kW</option><option value="HP">HP</option><option value="kVA">kVA</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Tensión (V)</label><input id="c-v" type="number" inputmode="decimal" value="380"></div>
+      <div><label>Factor de potencia cos φ</label><input id="c-fp" type="number" inputmode="decimal" value="0.9" step="0.01"></div>
+    </div>
+    <div class="row">
+      <div><label>Eficiencia η (motores)</label><input id="c-ef" type="number" inputmode="decimal" value="1" step="0.01"></div>
+      <div><label>Factor de demanda</label><input id="c-fd" type="number" inputmode="decimal" value="1" step="0.01"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="c-125"> Carga continua / motor (×1.25)</label>
+    <button onclick="calcCorr()">Calcular corriente</button>
+    <div class="res" id="c-res"></div>
+  </div>
+</section>
+
+<!-- ============ TENSIÓN / OHM ============ -->
+<section id="t-ohm">
+  <div class="card">
+    <h2>Tensión eléctrica · Ley de Ohm</h2>
+    <p class="note" style="margin-top:0">Ingrese <b>dos</b> valores conocidos y deje los otros vacíos.</p>
+    <div class="row">
+      <div><label>Tensión V (V)</label><input id="o-v" type="number" inputmode="decimal"></div>
+      <div><label>Corriente I (A)</label><input id="o-i" type="number" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div><label>Resistencia R (Ω)</label><input id="o-r" type="number" inputmode="decimal"></div>
+      <div><label>Potencia P (W)</label><input id="o-p" type="number" inputmode="decimal"></div>
+    </div>
+    <button onclick="calcOhm()">Calcular</button>
+    <button class="sec" onclick="['o-v','o-i','o-r','o-p'].forEach(i=>$(i).value='');$('o-res').classList.remove('on')">Limpiar</button>
+    <div class="res" id="o-res"></div>
+  </div>
+
+  <div class="card">
+    <h2>Tensión requerida en origen</h2>
+    <p class="note" style="margin-top:0">Conocida la tensión en la carga y la caída en el conductor.</p>
+    <div class="row">
+      <div><label>Tensión en carga (V)</label><input id="vo-v" type="number" inputmode="decimal" value="220"></div>
+      <div><label>Caída ΔV (V)</label><input id="vo-d" type="number" inputmode="decimal" value="5"></div>
+    </div>
+    <button onclick="calcVo()">Calcular</button>
+    <div class="res" id="vo-res"></div>
+  </div>
+</section>
+
+<!-- ============ CAÍDA DE TENSIÓN ============ -->
+<section id="t-dv">
+  <div class="card">
+    <h2>Caída de tensión</h2>
+    <label>Sistema</label>
+    <select id="d-sis">
+      <option value="1f">Monofásico (2 hilos)</option>
+      <option value="3f" selected>Trifásico (3 hilos / 3+N)</option>
+      <option value="dc">Corriente continua</option>
+    </select>
+    <div class="row">
+      <div><label>Tensión nominal (V)</label><input id="d-v" type="number" inputmode="decimal" value="380"></div>
+      <div><label>Corriente (A)</label><input id="d-i" type="number" inputmode="decimal" value="20"></div>
+    </div>
+    <div class="row">
+      <div><label>Longitud (m)</label><input id="d-l" type="number" inputmode="decimal" value="50"></div>
+      <div><label>Sección (mm²)</label><select id="d-s"></select></div>
+    </div>
+    <div class="row">
+      <div><label>cos φ</label><input id="d-fp" type="number" inputmode="decimal" value="0.9" step="0.01"></div>
+      <div><label>Material</label><select id="d-mat"><option value="cu">Cobre</option><option value="al">Aluminio</option></select></div>
+    </div>
+    <label>Tipo de cable</label>
+    <select id="d-cab"></select>
+    <div class="row">
+      <div><label>Reactancia X (Ω/km)</label><input id="d-x" type="number" inputmode="decimal" value="0.08" step="0.01"></div>
+      <div><label>Tramo</label>
+        <select id="d-tramo">
+          <option value="2.5">Alimentador (≤ 2.5 %)</option>
+          <option value="4">Total alim.+derivado (≤ 4 %)</option>
+          <option value="1.5">Derivado (≤ 1.5 %)</option>
+        </select>
+      </div>
+    </div>
+    <label>Caída acumulada aguas arriba (%)</label>
+    <input id="d-prev" type="number" inputmode="decimal" value="0" step="0.1">
+    <button onclick="calcDV()">Calcular caída</button>
+    <div class="res" id="d-res"></div>
+  </div>
+</section>
+
+<!-- ============ SELECCIÓN DE CONDUCTOR ============ -->
+<section id="t-sel">
+  <div class="card">
+    <h2>Selección de conductor</h2>
+    <p class="note" style="margin-top:0">Por capacidad de corriente (temperatura + agrupamiento) y por caída de tensión.</p>
+    <div class="row">
+      <div><label>Sistema</label>
+        <select id="s-sis"><option value="1f">Monofásico</option><option value="3f" selected>Trifásico</option></select>
+      </div>
+      <div><label>Tensión (V)</label><input id="s-v" type="number" inputmode="decimal" value="380"></div>
+    </div>
+    <div class="row">
+      <div><label>Corriente de diseño (A)</label><input id="s-i" type="number" inputmode="decimal" value="25"></div>
+      <div><label>cos φ</label><input id="s-fp" type="number" inputmode="decimal" value="0.9" step="0.01"></div>
+    </div>
+    <label>Tipo de cable</label>
+    <select id="s-cab"></select>
+    <div class="row">
+      <div><label>Instalación</label>
+        <select id="s-inst"><option value="ducto">En tubo / ducto / cable multipolar</option><option value="aire">Al aire libre (separados)</option></select>
+      </div>
+      <div><label>Temp. terminales</label>
+        <select id="s-term"><option value="60">60 °C</option><option value="75" selected>75 °C</option><option value="90">90 °C</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Temp. ambiente (°C)</label><input id="s-ta" type="number" inputmode="decimal" value="30"></div>
+      <div><label>N° cond. en ducto</label><input id="s-n" type="number" inputmode="numeric" value="3"></div>
+    </div>
+    <div class="row">
+      <div><label>Longitud (m)</label><input id="s-l" type="number" inputmode="decimal" value="40"></div>
+      <div><label>ΔV máx. (%)</label><input id="s-dvmax" type="number" inputmode="decimal" value="2.5" step="0.1"></div>
+    </div>
+    <label>Sección mínima admitida (mm²)</label>
+    <select id="s-min"></select>
+    <button onclick="calcSel()">Seleccionar conductor</button>
+    <div class="res" id="s-res"></div>
+    <p class="note">El neutro de un circuito trifásico equilibrado no se cuenta como portador. Los conductores de protección (tierra) no se cuentan.</p>
+  </div>
+</section>
+
+<!-- ============ TABLAS ============ -->
+<section id="t-tab">
+  <div class="card">
+    <h2>Capacidad de corriente (A) – Cobre</h2>
+    <p class="note" style="margin-top:0">Máx. 3 conductores portadores en ducto/cable, T. ambiente 30 °C (ref. CNE-U Tabla 2) y al aire libre (ref. Tabla 1).</p>
+    <div style="overflow-x:auto"><table id="tbl-amp"></table></div>
+  </div>
+  <div class="card">
+    <h2>Factor por agrupamiento</h2>
+    <p class="note" style="margin-top:0">Más de 3 conductores portadores en un ducto (ref. CNE-U Tabla 5C).</p>
+    <table>
+      <tr><th>N° conductores</th><th>Factor</th></tr>
+      <tr><td>1 – 3</td><td>1.00</td></tr>
+      <tr><td>4 – 6</td><td>0.80</td></tr>
+      <tr><td>7 – 24</td><td>0.70</td></tr>
+      <tr><td>25 – 42</td><td>0.60</td></tr>
+      <tr><td>43 o más</td><td>0.50</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Factor por temperatura ambiente</h2>
+    <p class="note" style="margin-top:0">Base 30 °C (ref. CNE-U Tabla 5A). F = √((Tc − Ta)/(Tc − 30))</p>
+    <div style="overflow-x:auto"><table id="tbl-temp"></table></div>
+  </div>
+  <div class="card">
+    <h2>Caída de tensión admisible</h2>
+    <div class="kv"><span>Alimentador</span><b>≤ 2.5 %</b></div>
+    <div class="kv"><span>Alimentador + circuito derivado (total)</span><b>≤ 4 %</b></div>
+    <p class="note">Ref. CNE-U Sección 050. Tensiones normalizadas BT Perú: 220 V (1φ), 380/220 V y 220 V (3φ), 60 Hz.</p>
+  </div>
+  <div class="card">
+    <h2>Tipos de cable</h2>
+    <table id="tbl-cab"></table>
+  </div>
+  <div class="card">
+    <h2>Aviso</h2>
+    <p class="note" style="margin-top:0">Herramienta de apoyo para cálculos preliminares. Los valores de tablas son referenciales basados en el CNE-Utilización (R.M. 037-2006-MEM/DM y modificatorias). Verifique siempre con el texto oficial vigente del CNE y los catálogos del fabricante. El diseño y la firma de proyectos corresponde a un ingeniero colegiado y habilitado.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <a href="#" data-t="t-corr" class="on"><i>🔌</i>Corriente</a>
+  <a href="#" data-t="t-ohm"><i>Ω</i>Tensión</a>
+  <a href="#" data-t="t-dv"><i>📉</i>Caída ΔV</a>
+  <a href="#" data-t="t-sel"><i>🧵</i>Conductor</a>
+  <a href="#" data-t="t-tab"><i>📋</i>Tablas</a>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const v = id => parseFloat(String($(id).value).replace(',', '.'));
+const fmt = (x, d = 2) => (isFinite(x) ? Number(x).toLocaleString('es-PE', {minimumFractionDigits: d, maximumFractionDigits: d}) : '—');
+const kv = (k, val) => `<div class="kv"><span>${k}</span><b>${val}</b></div>`;
+const show = (id, html) => { $(id).innerHTML = html; $(id).classList.add('on'); $(id).scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+const err = (id, m) => show(id, `<span class="tag bad">⚠ ${m}</span>`);
+
+/* ---------- DATOS NORMATIVOS (editables) ---------- */
+// Secciones normalizadas (mm²)
+const SECS = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300];
+// Capacidad de corriente referencial, cobre, 30 °C. Columnas por temperatura de aislamiento 60/75/90 °C
+const AMP = {
+  ducto: { // ≤3 conductores portadores en tubo/ducto o cable (ref. Tabla 2)
+    60: [15, 20, 27, 35, 48, 65, 85, 105, 125, 155, 190, 215, 245, 280, 325, 370],
+    75: [15, 22, 30, 40, 55, 75, 100, 120, 145, 180, 220, 255, 285, 325, 380, 430],
+    90: [18, 27, 35, 45, 63, 85, 112, 135, 165, 205, 250, 285, 325, 370, 430, 490]
+  },
+  aire: { // conductores individuales al aire libre (ref. Tabla 1)
+    60: [20, 27, 36, 46, 65, 88, 117, 144, 180, 222, 272, 313, 359, 410, 480, 548],
+    75: [20, 30, 40, 52, 73, 99, 132, 162, 203, 250, 307, 353, 405, 462, 541, 618],
+    90: [24, 35, 47, 60, 85, 115, 153, 188, 235, 290, 355, 409, 469, 535, 627, 716]
+  }
+};
+// Tipos de cable comunes en Perú: temperatura máxima del conductor
+const CABLES = [
+  {id: 'TW',    n: 'TW (PVC, 60 °C)',                     t: 60},
+  {id: 'TW80',  n: 'TW-80 (PVC, 80 °C)',                  t: 80},
+  {id: 'THW90', n: 'THW-90 (PVC, 90 °C)',                 t: 90},
+  {id: 'THHN',  n: 'THHN / THWN-2 (PVC+nylon, 90 °C)',    t: 90},
+  {id: 'NH80',  n: 'NH-80 (libre de halógenos, 80 °C)',   t: 80},
+  {id: 'LSOH90',n: 'LSOHX-90 / NH-90 (libre halóg., 90 °C)', t: 90},
+  {id: 'NYY',   n: 'NYY (PVC, 80 °C)',                    t: 80},
+  {id: 'N2XY',  n: 'N2XY (XLPE, 90 °C)',                  t: 90},
+  {id: 'N2XOH', n: 'N2XOH (XLPE libre halóg., 90 °C)',    t: 90},
+  {id: 'NLT',   n: 'NLT / NMT cordón flexible (60 °C)',   t: 60}
+];
+const ITM = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 225, 250, 315, 400, 500, 630];
+const RHO20 = {cu: 0.017241, al: 0.02826};   // Ω·mm²/m a 20 °C
+const ALPHA = {cu: 0.00393, al: 0.00403};    // 1/°C
+
+const colFor = t => (t >= 90 ? 90 : t >= 75 ? 75 : 60);
+const ftemp = (tc, ta) => (ta >= tc ? 0 : Math.sqrt((tc - ta) / (tc - 30)));
+const fagr = n => (n <= 3 ? 1 : n <= 6 ? 0.8 : n <= 24 ? 0.7 : n <= 42 ? 0.6 : 0.5);
+const rho = (mat, T) => RHO20[mat] * (1 + ALPHA[mat] * (T - 20));
+
+function caida(sis, I, L, S, fp, mat, T, Xkm) {
+  const R = rho(mat, T) / S;          // Ω/m
+  const X = (Xkm || 0) / 1000;         // Ω/m
+  const sen = Math.sqrt(Math.max(0, 1 - fp * fp));
+  if (sis === 'dc') return 2 * I * L * R;
+  const k = sis === '3f' ? Math.sqrt(3) : 2;
+  return k * I * L * (R * fp + X * sen);
+}
+
+/* ---------- INICIALIZACIÓN ---------- */
+function fillSelects() {
+  const secOpts = SECS.map(s => `<option value="${s}">${s} mm²</option>`).join('');
+  $('d-s').innerHTML = secOpts; $('d-s').value = '6';
+  $('s-min').innerHTML = secOpts; $('s-min').value = '2.5';
+  const cabOpts = CABLES.map(c => `<option value="${c.id}">${c.n}</option>`).join('');
+  $('d-cab').innerHTML = cabOpts; $('s-cab').innerHTML = cabOpts;
+  $('d-cab').value = 'THW90'; $('s-cab').value = 'THW90';
+
+  let h = '<tr><th rowspan="2">mm²</th><th colspan="3">En ducto</th><th colspan="3">Aire libre</th></tr><tr><th>60°</th><th>75°</th><th>90°</th><th>60°</th><th>75°</th><th>90°</th></tr>';
+  SECS.forEach((s, i) => { h += `<tr><td><b>${s}</b></td><td>${AMP.ducto[60][i]}</td><td>${AMP.ducto[75][i]}</td><td>${AMP.ducto[90][i]}</td><td>${AMP.aire[60][i]}</td><td>${AMP.aire[75][i]}</td><td>${AMP.aire[90][i]}</td></tr>`; });
+  $('tbl-amp').innerHTML = h;
+
+  let t = '<tr><th>T. amb °C</th><th>60 °C</th><th>75 °C</th><th>80 °C</th><th>90 °C</th></tr>';
+  [20, 25, 30, 35, 40, 45, 50, 55, 60, 70].forEach(ta => {
+    t += `<tr><td><b>${ta}</b></td>` + [60, 75, 80, 90].map(tc => `<td>${ta >= tc ? '—' : ftemp(tc, ta).toFixed(2)}</td>`).join('') + '</tr>';
+  });
+  $('tbl-temp').innerHTML = t;
+
+  $('tbl-cab').innerHTML = '<tr><th style="text-align:left">Cable</th><th>T. máx</th><th>Columna tabla</th></tr>' +
+    CABLES.map(c => `<tr><td style="text-align:left">${c.n.split(' (')[0]}</td><td>${c.t} °C</td><td>${colFor(c.t)} °C</td></tr>`).join('');
+}
+
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  document.querySelectorAll('nav a').forEach(x => x.classList.toggle('on', x === a));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === a.dataset.t));
+  window.scrollTo(0, 0);
+}));
+
+// Tensión por defecto según sistema
+const defV = {'1f': 220, '3f': 380, 'dc': 24};
+[['c-sis', 'c-v'], ['d-sis', 'd-v'], ['s-sis', 's-v']].forEach(([s, t]) => $(s).addEventListener('change', () => { $(t).value = defV[$(s).value]; }));
+
+/* ---------- CORRIENTE ---------- */
+let lastI = null;
+function calcCorr() {
+  const sis = $('c-sis').value, u = $('c-u').value;
+  let P = v('c-p'), V = v('c-v'), fp = v('c-fp'), ef = v('c-ef') || 1, fd = v('c-fd') || 1;
+  if (!(P > 0 && V > 0)) return err('c-res', 'Ingrese potencia y tensión válidas');
+  if (sis === 'dc') fp = 1;
+  if (!(fp > 0 && fp <= 1)) return err('c-res', 'cos φ debe estar entre 0 y 1');
+  let Pw, S = null, formula;
+  if (u === 'kVA') S = P * 1000;
+  else Pw = (u === 'W' ? P : u === 'kW' ? P * 1000 : P * 746);
+  const k = sis === '3f' ? Math.sqrt(3) : 1;
+  let I;
+  if (S !== null) {
+    I = S * fd / (k * V);
+    formula = sis === '3f' ? 'I = S / (√3 · V)' : 'I = S / V';
+    Pw = S * fp;
+  } else {
+    I = Pw * fd / (k * V * fp * ef);
+    formula = sis === '3f' ? 'I = P / (√3 · V · cosφ · η)' : sis === '1f' ? 'I = P / (V · cosφ · η)' : 'I = P / (V · η)';
+    S = Pw / (fp * ef);
+  }
+  const Id = $('c-125').checked ? I * 1.25 : I;
+  lastI = Id;
+  show('c-res',
+    `<div class="note" style="margin:0">Corriente nominal</div><div class="big">${fmt(I)} A</div>` +
+    ($('c-125').checked ? kv('Corriente de diseño (×1.25)', `<span style="color:var(--acc)">${fmt(Id)} A</span>`) : '') +
+    kv('Potencia activa', fmt(Pw / 1000, 3) + ' kW') +
+    kv('Potencia aparente', fmt(S / 1000, 3) + ' kVA') +
+    (sis !== 'dc' ? kv('Potencia reactiva', fmt(Math.sqrt(Math.max(0, S * S - (Pw / ef) * (Pw / ef))) / 1000, 3) + ' kVAR') : '') +
+    `<div class="f">${formula}</div>` +
+    `<button class="sec" onclick="useI()">Usar ${fmt(Id)} A en caída y selección →</button>`);
+}
+function useI() {
+  if (lastI == null) return;
+  $('d-i').value = lastI.toFixed(2); $('s-i').value = lastI.toFixed(2);
+  const sis = $('c-sis').value;
+  if (sis !== 'dc') { $('s-sis').value = sis; $('s-v').value = $('c-v').value; $('s-fp').value = $('c-fp').value; }
+  $('d-sis').value = sis; $('d-v').value = $('c-v').value; $('d-fp').value = $('c-fp').value;
+  document.querySelector('nav a[data-t="t-sel"]').click();
+}
+
+/* ---------- OHM ---------- */
+function calcOhm() {
+  let V = v('o-v'), I = v('o-i'), R = v('o-r'), P = v('o-p');
+  const known = [V, I, R, P].filter(x => isFinite(x)).length;
+  if (known !== 2) return err('o-res', 'Ingrese exactamente dos valores');
+  if (isFinite(V) && isFinite(I)) { R = V / I; P = V * I; }
+  else if (isFinite(V) && isFinite(R)) { I = V / R; P = V * V / R; }
+  else if (isFinite(V) && isFinite(P)) { I = P / V; R = V * V / P; }
+  else if (isFinite(I) && isFinite(R)) { V = I * R; P = I * I * R; }
+  else if (isFinite(I) && isFinite(P)) { V = P / I; R = P / (I * I); }
+  else if (isFinite(R) && isFinite(P)) { V = Math.sqrt(P * R); I = Math.sqrt(P / R); }
+  show('o-res', kv('Tensión V', fmt(V, 3) + ' V') + kv('Corriente I', fmt(I, 3) + ' A') + kv('Resistencia R', fmt(R, 4) + ' Ω') + kv('Potencia P', fmt(P, 2) + ' W') +
+    '<div class="f">V = I·R · P = V·I = I²·R = V²/R</div>');
+}
+function calcVo() {
+  const V = v('vo-v'), d = v('vo-d');
+  if (!(V > 0 && d >= 0)) return err('vo-res', 'Valores no válidos');
+  show('vo-res', `<div class="big">${fmt(V + d)} V</div>` + kv('Caída porcentual (sobre origen)', fmt(d / (V + d) * 100) + ' %'));
+}
+
+/* ---------- CAÍDA DE TENSIÓN ---------- */
+function calcDV() {
+  const sis = $('d-sis').value, V = v('d-v'), I = v('d-i'), L = v('d-l'), S = parseFloat($('d-s').value);
+  let fp = sis === 'dc' ? 1 : v('d-fp');
+  const mat = $('d-mat').value, cab = CABLES.find(c => c.id === $('d-cab').value), Xkm = v('d-x') || 0;
+  const lim = parseFloat($('d-tramo').value), prev = v('d-prev') || 0;
+  if (!(V > 0 && I > 0 && L > 0 && fp > 0 && fp <= 1)) return err('d-res', 'Revise los datos ingresados');
+  const T = cab.t;
+  const dV = caida(sis, I, L, S, fp, mat, T, sis === 'dc' ? 0 : Xkm);
+  const pct = dV / V * 100, tot = pct + prev;
+  const ok = (lim === 4 ? tot : pct) <= lim;
+  // sección mínima por caída
+  const k = sis === '3f' ? Math.sqrt(3) : 2;
+  const Smin = k * rho(mat, T) * L * I * fp / (lim / 100 * V);
+  const Ssug = SECS.find(s => (lim === 4 ? caida(sis, I, L, s, fp, mat, T, Xkm) / V * 100 + prev : caida(sis, I, L, s, fp, mat, T, Xkm) / V * 100) <= lim);
+  show('d-res',
+    `<div class="note" style="margin:0">Caída de tensión</div><div class="big">${fmt(dV)} V · ${fmt(pct)} %</div>` +
+    `<span class="tag ${ok ? 'ok' : 'bad'}">${ok ? '✔ CUMPLE' : '✘ NO CUMPLE'} (límite ${lim} %)</span>` +
+    (prev ? kv('Caída total acumulada', fmt(tot) + ' %') : '') +
+    kv('Tensión en la carga', fmt(V - dV) + ' V') +
+    kv('Resistividad a ' + T + ' °C', rho(mat, T).toFixed(5) + ' Ω·mm²/m') +
+    kv('Resistencia del conductor', fmt(rho(mat, T) / S * 1000, 3) + ' Ω/km') +
+    kv('Pérdida de potencia aprox.', fmt((sis === '3f' ? 3 : 2) * I * I * rho(mat, T) * L / S, 1) + ' W') +
+    kv('Sección mínima teórica (sin X)', fmt(Smin) + ' mm²') +
+    kv('Sección normalizada que cumple', Ssug ? `<span style="color:var(--ok)">${Ssug} mm²</span>` : '> 300 mm² (use conductores en paralelo)') +
+    `<div class="f">${sis === '3f' ? 'ΔV = √3 · I · L · (R·cosφ + X·senφ)' : sis === '1f' ? 'ΔV = 2 · I · L · (R·cosφ + X·senφ)' : 'ΔV = 2 · I · L · R'}<br>R = ρ(T)/S , ρ(T) = ρ20·[1 + α(T − 20)]</div>`);
+}
+
+/* ---------- SELECCIÓN DE CONDUCTOR ---------- */
+function calcSel() {
+  const sis = $('s-sis').value, V = v('s-v'), I = v('s-i'), fp = v('s-fp'), L = v('s-l') || 0, dvmax = v('s-dvmax');
+  const cab = CABLES.find(c => c.id === $('s-cab').value), inst = $('s-inst').value, term = parseInt($('s-term').value);
+  const Ta = v('s-ta'), n = Math.max(1, Math.round(v('s-n') || 1)), Smin = parseFloat($('s-min').value);
+  if (!(V > 0 && I > 0 && fp > 0 && fp <= 1 && isFinite(Ta))) return err('s-res', 'Revise los datos ingresados');
+  const Ft = ftemp(cab.t, Ta);
+  if (Ft <= 0) return err('s-res', `Temp. ambiente ≥ temperatura del cable (${cab.t} °C)`);
+  const Fa = inst === 'ducto' ? fagr(n) : 1;
+  const col = colFor(cab.t);
+  const colT = Math.min(col, term);
+  const tab = AMP[inst];
+  const Ireq = I / (Ft * Fa);
+
+  // Ampacidad corregida de cada sección; el límite de terminales se aplica a la tabla sin corregir
+  const iz = i => Math.min(tab[col][i] * Ft * Fa, tab[colT][i]);
+  const iMinIdx = SECS.indexOf(Smin);
+  let iA = -1;
+  for (let i = Math.max(0, iMinIdx); i < SECS.length; i++) if (iz(i) >= I) { iA = i; break; }
+  if (iA < 0) return show('s-res', `<span class="tag bad">✘ Ninguna sección hasta 300 mm² soporta ${fmt(I)} A</span><p class="note">Use conductores en paralelo o cambie el método de instalación.</p>`);
+
+  let iF = iA, dvp = 0;
+  if (L > 0) {
+    const pct = i => caida(sis, I, L, SECS[i], fp, 'cu', cab.t, 0.08) / V * 100;
+    while (iF < SECS.length && pct(iF) > dvmax) iF++;
+    if (iF >= SECS.length) return show('s-res', `<span class="tag bad">✘ Ninguna sección hasta 300 mm² cumple ΔV ≤ ${dvmax} %</span><p class="note">Reduzca la longitud, eleve la tensión o use conductores en paralelo.</p>`);
+    dvp = pct(iF);
+  }
+  const S = SECS[iF], Iz = iz(iF);
+  const In = ITM.filter(x => x >= I && x <= Iz).pop() || ITM.find(x => x >= I);
+  const itmOk = In && In <= Iz;
+  const porCaida = iF > iA;
+
+  show('s-res',
+    `<div class="note" style="margin:0">Conductor seleccionado</div>` +
+    `<div class="big">${sis === '3f' ? '3' : '2'} × 1 × ${S} mm² ${cab.n.split(' (')[0]}</div>` +
+    `<span class="tag ${porCaida ? 'warn' : 'ok'}">${porCaida ? 'Determinado por caída de tensión' : 'Determinado por capacidad de corriente'}</span>` +
+    '<h3>Paso a paso</h3><div class="steps">' +
+    `<div>1. Columna de tabla: <b>${col} °C</b> (${cab.t} °C aislamiento)${colT < col ? `, limitada por terminales a <b>${colT} °C</b>` : ''} · ${inst === 'ducto' ? 'en ducto' : 'aire libre'}</div>` +
+    `<div>2. Factor temperatura Ft (Ta = ${Ta} °C): √((${cab.t} − ${Ta})/(${cab.t} − 30)) = <b>${Ft.toFixed(3)}</b></div>` +
+    `<div>3. Factor agrupamiento Fa (${n} cond.): <b>${Fa.toFixed(2)}</b>${inst === 'aire' ? ' (no aplica al aire libre)' : ''}</div>` +
+    `<div>4. Corriente equivalente en tabla: ${fmt(I)} / (${Ft.toFixed(3)} × ${Fa.toFixed(2)}) = <b>${fmt(Ireq)} A</b></div>` +
+    `<div>5. Sección por capacidad: <b>${SECS[iA]} mm²</b> (Iz = ${fmt(iz(iA), 1)} A)</div>` +
+    (L > 0 ? `<div>6. Verificación ΔV (L = ${L} m): <b>${fmt(dvp)} %</b> ≤ ${dvmax} % ${porCaida ? `→ se aumenta a <b>${S} mm²</b>` : '✔'}</div>` : '<div>6. Sin longitud: no se verificó caída de tensión</div>') +
+    '</div><h3>Resultado</h3>' +
+    kv('Sección', S + ' mm²') +
+    kv('Capacidad corregida Iz', fmt(Iz, 1) + ' A') +
+    kv('Corriente de diseño Ib', fmt(I) + ' A') +
+    kv('Uso del conductor', fmt(I / Iz * 100, 0) + ' %') +
+    (L > 0 ? kv('Caída de tensión', fmt(dvp) + ' % (' + fmt(dvp * V / 100) + ' V)') : '') +
+    kv('Interruptor termomagnético sugerido', itmOk ? `<span style="color:var(--ok)">${In} A</span>` : `<span style="color:var(--warn)">${In || '—'} A (verificar Ib ≤ In ≤ Iz)</span>`) +
+    `<p class="note">Condición de protección: Ib ≤ In ≤ Iz. Seleccione el conductor de protección (tierra) según CNE-U Tabla 17.</p>`);
+}
+
+fillSelects();
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+</body>
+</html>
